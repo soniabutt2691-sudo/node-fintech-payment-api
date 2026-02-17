@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fintech Payment Simulator Dashboard</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <div class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>FintechSim</span>
+            </div>
+            <div class="header-actions">
+                <button id="config-btn" class="btn btn-secondary">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.1a2 2 0 0 1-1-1.72v-.51a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                    Configure API Key
+                </button>
+            </div>
+        </header>
+
+        <main>
+            <section class="card config-card" id="config-section" style="display: none;">
+                <h3>API Configuration</h3>
+                <p>Enter your API Key to authenticate requests.</p>
+                <div class="form-group">
+                    <label for="api-key-input">API Key</label>
+                    <input type="text" id="api-key-input" placeholder="Enter your x-api-key">
+                </div>
+                <button id="save-key-btn" class="btn btn-primary">Save Key</button>
+            </section>
+
+            <div class="dashboard-grid">
+                <!-- Create Payment Section -->
+                <section class="card">
+                    <h3>Create Payment via API</h3>
+                    <form id="create-payment-form">
+                        <div class="form-group">
+                            <label for="amount">Amount</label>
+                            <input type="number" id="amount" step="0.01" placeholder="0.00" required>
+                            <span class="hint">Ends in .99 to simulate failure</span>
+                        </div>
+                        <div class="form-group">
+                            <label for="currency">Currency</label>
+                            <select id="currency">
+                                <option value="USD">USD</option>
+                                <option value="EUR">EUR</option>
+                                <option value="GBP">GBP</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary full-width">Process Payment</button>
+                    </form>
+                    <div id="payment-result" class="result-box hidden"></div>
+                </section>
+
+                <!-- Status Section -->
+                <section class="card stats-card">
+                    <h3>Simulation Stats</h3>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <span class="label">Status</span>
+                            <span class="value success">Active</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="label">Environment</span>
+                            <span class="value">Sandbox</span>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Transactions List -->
+            <section class="card full-width">
+                <div class="section-header">
+                    <h3>Recent Transactions</h3>
+                    <button id="refresh-btn" class="btn btn-sm btn-secondary">Refresh</button>
+                </div>
+                <div class="table-container">
+                    <table id="transactions-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Ref</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Populated by JS -->
+                            <tr>
+                                <td colspan="6" class="empty-state">No transactions loaded (Configure API key first)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Refund Modal -->
+    <div id="refund-modal" class="modal hidden">
+        <div class="modal-content">
+            <h3>Process Refund</h3>
+            <p>Refund for payment: <span id="refund-payment-id"></span></p>
+            <div class="form-group">
+                <label for="refund-amount">Amount</label>
+                <input type="number" id="refund-amount" step="0.01">
+            </div>
+            <div class="modal-actions">
+                <button id="cancel-refund" class="btn btn-secondary">Cancel</button>
+                <button id="confirm-refund" class="btn btn-danger">Confirm Refund</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
